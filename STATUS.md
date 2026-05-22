@@ -96,6 +96,7 @@ Deep dive on visual ideas + prior art: **[docs/research-darts-viz.md](./docs/res
 |---|---|
 | ![Dartboard](./tools/manim/renders/02_dartboard_still.png) | ![σ-sweep mid (σ≈0.09, still T20)](./tools/manim/renders/04_sigma_sweep_still_mid.png) |
 | ![Heatmap σ=0.20](./tools/manim/renders/03_heatmap_still.png) | ![σ-sweep end (σ=0.35, near bull, trail visible)](./tools/manim/renders/04_sigma_sweep_still_end.png) |
+| ![250 samples at T20, σ=0.10](./tools/manim/renders/05_samples_scatter_still_late.png) | ![Typst static trajectory figure](./tools/typst-cetz/renders/01_trajectory.png) |
 
 ---
 
@@ -147,3 +148,4 @@ These are non-blocking — I keep exploring. Answer when you can. Each is also l
 - **2026-05-22 10:20** — Manim σ-sweep rendered after fixing updater-arg name (`_dt` → `dt`). Shows trajectory dots descending from T20 to T19 to bull as σ grows. `[04_sigma_sweep_480p15.mp4](./tools/manim/renders/04_sigma_sweep_480p15.mp4)`
 - **2026-05-22 10:22** — Polished σ-sweep at 720p30 (slower sweep, bigger trail markers). `[04_sigma_sweep_720p30.mp4](./tools/manim/renders/04_sigma_sweep_720p30.mp4)`
 - **2026-05-22 10:25** — Installed Typst 0.14.2 (`brew install typst`, no sudo needed). Built static publication-style trajectory figure with CeTZ — same data as Manim sample, rendered to PNG/PDF. `[01_trajectory.png](./tools/typst-cetz/renders/01_trajectory.png)`. Three tools now have working samples (Manim, matplotlib, Typst). Initial scaffold committed to git (commit `d673644`).
+- **2026-05-22 10:30** — Added Monte Carlo samples-scatter Manim scene: 250 darts thrown at T20 aim with σ=0.10, color-coded by score, accumulating to E[score] ≈ 19 — the explanatory beat that drives home "T20 is not where you should aim with finite precision". `[05_samples_scatter_720p30.mp4](./tools/manim/renders/05_samples_scatter_720p30.mp4)` · `[still](./tools/manim/renders/05_samples_scatter_still_late.png)`
