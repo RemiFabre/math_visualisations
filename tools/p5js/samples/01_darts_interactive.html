@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Darts · Monte Carlo · Interactive (p5.js)</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; background: #0E0E0E;
+    color: #E8E8E8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+      sans-serif; min-height: 100vh;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 22px; margin: 0 0 6px 0; font-weight: 700; }
+  .sub { color: #999; font-size: 14px; margin-bottom: 16px; }
+  .ui {
+    display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+    background: #1A1A1A; padding: 12px 16px; border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .ui label { display: flex; flex-direction: column; gap: 4px;
+              font-size: 13px; }
+  .ui input[type=range] { width: 240px; }
+  .ui input[type=number] { width: 70px; background: #2A2A2A; color: #fff;
+                           border: 1px solid #444; border-radius: 4px;
+                           padding: 4px 6px; }
+  .ui button { background: #2A2A2A; color: #fff; border: 1px solid #444;
+               padding: 8px 14px; border-radius: 4px; cursor: pointer;
+               font-size: 13px; }
+  .ui button:hover { background: #3A3A3A; }
+  .ui .stat { display: flex; flex-direction: column; gap: 4px; }
+  .ui .stat .v { font-size: 18px; font-weight: 700; color: #FFD56A; }
+  .ui .stat .l { font-size: 11px; color: #999; text-transform: uppercase;
+                 letter-spacing: 0.06em; }
+  #canvas-wrap { display: flex; justify-content: center; }
+  .help { color: #888; font-size: 13px; margin-top: 12px;
+          line-height: 1.5; }
+  code { background: #1A1A1A; padding: 1px 5px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Darts · Monte Carlo · Interactive</h1>
+  <div class="sub">
+    Drag on the board to set your aim. Move the σ slider to change your
+    precision. The dots are 500 simulated throws from a 2-D Gaussian centred
+    on your aim; their average is the live <b>E[score]</b>.
+  </div>
+
+  <div class="ui">
+    <label>
+      σ (board units)
+      <input id="sigma" type="range" min="0.005" max="0.40" step="0.005" value="0.10" />
+    </label>
+    <label>
+      <span style="visibility:hidden">x</span>
+      <input id="sigma-num" type="number" min="0.005" max="0.40" step="0.005" value="0.10" />
+    </label>
+    <label>
+      n samples
+      <input id="nsamples" type="range" min="50" max="2000" step="50" value="500" />
+    </label>
+    <button id="aim-t20">Aim T20</button>
+    <button id="aim-bull">Aim bull</button>
+    <button id="aim-t19">Aim T19</button>
+    <div class="stat">
+      <span class="l">aim (board units)</span>
+      <span class="v" id="aim-readout">(0.000, +0.608)</span>
+    </div>
+    <div class="stat">
+      <span class="l">E[score]</span>
+      <span class="v" id="escore-readout">—</span>
+    </div>
+  </div>
+
+  <div id="canvas-wrap"></div>
+
+  <p class="help">
+    Math: each throw is <code>X ∼ 𝒩(μ, σ²I)</code>; the dartboard scoring
+    function <code>s(x)</code> is piecewise constant (sector × ring), and
+    <code>E[s(μ)] ≈ (1/N) Σ s(xᵢ)</code>. This page redraws the swarm
+    whenever you move aim or σ. Source:
+    <code>tools/p5js/samples/01_darts_interactive.html</code>.
+  </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/p5@1.11.1/lib/p5.min.js"></script>
+<script>
+/* ----------------------------------------------------------------------------
+ * Geometry & scoring — board units, R_DOUBLE_OUTER = 1
+ * -------------------------------------------------------------------------- */
+const R = {
+  doubleOut: 1.000, doubleIn: 0.953,
+  tripleOut: 0.629, tripleIn: 0.582,
+  outerBull: 0.094, innerBull: 0.037,
+  numberRing: 1.12,
+};
+const SECTOR_ORDER_CW = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const NUM_SECTORS = 20;
+const SECTOR_ANGLE = (2 * Math.PI) / NUM_SECTORS;
+
+function scoreAt(x, y) {
+  const r = Math.hypot(x, y);
+  if (r > R.doubleOut) return 0;
+  if (r <= R.innerBull) return 50;
+  if (r <= R.outerBull) return 25;
+  const a = Math.atan2(y, x);
+  // map angle → sector index
+  let aa = (Math.PI / 2 + SECTOR_ANGLE / 2) - a;
+  aa = ((aa % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const idx = Math.floor(aa / SECTOR_ANGLE) % NUM_SECTORS;
+  const v = SECTOR_ORDER_CW[idx];
+  if (R.tripleIn <= r && r <= R.tripleOut) return 3 * v;
+  if (R.doubleIn <= r && r <= R.doubleOut) return 2 * v;
+  return v;
+}
+
+/* ----------------------------------------------------------------------------
+ * Sampling
+ * -------------------------------------------------------------------------- */
+function gauss() {
+  // Box-Muller
+  const u = 1 - Math.random();
+  const v = 1 - Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+function sampleScore(ax, ay, sigma) {
+  const x = ax + sigma * gauss();
+  const y = ay + sigma * gauss();
+  return { x, y, s: scoreAt(x, y) };
+}
+
+/* ----------------------------------------------------------------------------
+ * UI state
+ * -------------------------------------------------------------------------- */
+let aim = { x: 0.0, y: 0.608 };  // T20 default
+let sigma = 0.10;
+let nSamples = 500;
+let samples = [];
+let canvasSide = 720;
+let boardRadius;   // px
+
+/* ----------------------------------------------------------------------------
+ * Drawing
+ * -------------------------------------------------------------------------- */
+function rerollSamples() {
+  samples = [];
+  for (let i = 0; i < nSamples; i++) samples.push(sampleScore(aim.x, aim.y, sigma));
+  const mean = samples.reduce((a, p) => a + p.s, 0) / samples.length;
+  document.getElementById("escore-readout").textContent = mean.toFixed(1);
+  document.getElementById("aim-readout").textContent =
+    `(${aim.x.toFixed(3)}, ${aim.y >= 0 ? "+" : ""}${aim.y.toFixed(3)})`;
+}
+
+function scoreColour(s) {
+  // plasma-ish manual ramp normalised to 0..60
+  const t = Math.max(0, Math.min(1, s / 60));
+  const r = Math.min(255, Math.round(50 + 1.8 * 255 * t));
+  const g = Math.max(0, Math.min(255, Math.round(1.8 * 255 * (t - 0.30))));
+  const b = Math.max(0, Math.min(255, Math.round(0.95 * 255 - 1.8 * 255 * t)));
+  return [r, g, b];
+}
+
+function drawBoard(p) {
+  const cx = p.width / 2, cy = p.height / 2;
+  p.push();
+  p.translate(cx, cy);
+  // Note: p5 has y-down. Flip y so +y is up (matches the rest of the codebase).
+  p.scale(1, -1);
+
+  const s = boardRadius;
+  // Sectors painted outermost → innermost (knockout)
+  for (let k = 0; k < NUM_SECTORS; k++) {
+    const centre = Math.PI / 2 - k * SECTOR_ANGLE;
+    const start = centre - SECTOR_ANGLE / 2;
+    const end = centre + SECTOR_ANGLE / 2;
+    const cream = (k % 2 === 0);
+    const body = cream ? "#E9D9A8" : "#2E2E2E";
+    const ring = cream ? "#C7372F" : "#1F7A4C";
+
+    p.noStroke();
+    p.fill(ring);    pieSlice(p, 0, 0, R.doubleOut * s, start, end);
+    p.fill(body);    pieSlice(p, 0, 0, R.doubleIn * s, start, end);
+    p.fill(ring);    pieSlice(p, 0, 0, R.tripleOut * s, start, end);
+    p.fill(body);    pieSlice(p, 0, 0, R.tripleIn * s, start, end);
+  }
+  // Bulls
+  p.noStroke();
+  p.fill("#1F7A4C"); p.circle(0, 0, 2 * R.outerBull * s);
+  p.fill("#C7372F"); p.circle(0, 0, 2 * R.innerBull * s);
+
+  // Concentric wires
+  p.noFill(); p.stroke("#9C9C9C"); p.strokeWeight(1);
+  for (const r of [R.outerBull, R.tripleIn, R.tripleOut, R.doubleIn, R.doubleOut]) {
+    p.circle(0, 0, 2 * r * s);
+  }
+  // Radial wires
+  for (let k = 0; k < NUM_SECTORS; k++) {
+    const ang = Math.PI / 2 - k * SECTOR_ANGLE - SECTOR_ANGLE / 2;
+    const x0 = R.outerBull * s * Math.cos(ang);
+    const y0 = R.outerBull * s * Math.sin(ang);
+    const x1 = R.doubleOut * s * Math.cos(ang);
+    const y1 = R.doubleOut * s * Math.sin(ang);
+    p.line(x0, y0, x1, y1);
+  }
+
+  // Numbers — drawn separately, NOT scaled by the flipped y (need them upright)
+  p.pop();
+  p.push();
+  p.translate(cx, cy);
+  p.textAlign(p.CENTER, p.CENTER);
+  p.textSize(13);
+  p.textStyle(p.BOLD);
+  p.fill("#FFFFFF");
+  p.noStroke();
+  for (let k = 0; k < NUM_SECTORS; k++) {
+    const ang = Math.PI / 2 - k * SECTOR_ANGLE;
+    const x = R.numberRing * s * Math.cos(ang);
+    const y = -R.numberRing * s * Math.sin(ang);   // negate for screen y-down
+    p.text(SECTOR_ORDER_CW[k], x, y);
+  }
+  p.pop();
+}
+
+function pieSlice(p, cx, cy, r, start, end) {
+  // Approximate the arc with a polygon (faster than p5 arc() in WEBGL contexts).
+  const steps = 22;
+  p.beginShape();
+  p.vertex(cx, cy);
+  for (let i = 0; i <= steps; i++) {
+    const t = start + (end - start) * i / steps;
+    p.vertex(cx + r * Math.cos(t), cy + r * Math.sin(t));
+  }
+  p.endShape(p.CLOSE);
+}
+
+function drawSamples(p) {
+  const cx = p.width / 2, cy = p.height / 2;
+  p.push();
+  p.translate(cx, cy);
+  p.scale(1, -1);
+  const s = boardRadius;
+  p.noStroke();
+  for (const pt of samples) {
+    const c = scoreColour(pt.s);
+    p.fill(c[0], c[1], c[2], 200);
+    p.circle(pt.x * s, pt.y * s, 6);
+  }
+
+  // 2σ contour
+  p.noFill();
+  p.stroke("#FFD56A");
+  p.strokeWeight(1.5);
+  p.circle(aim.x * s, aim.y * s, 4 * sigma * s);
+
+  // Aim crosshair (drawn last so it's on top)
+  p.noFill();
+  p.stroke("#FFFFFF");
+  p.strokeWeight(2);
+  p.circle(aim.x * s, aim.y * s, 16);
+  p.fill("#FFFFFF");
+  p.noStroke();
+  p.circle(aim.x * s, aim.y * s, 4);
+
+  p.pop();
+}
+
+/* ----------------------------------------------------------------------------
+ * p5 sketch
+ * -------------------------------------------------------------------------- */
+new p5((p) => {
+  p.setup = () => {
+    const c = p.createCanvas(canvasSide, canvasSide);
+    c.parent("canvas-wrap");
+    p.frameRate(30);
+    boardRadius = canvasSide * 0.40;
+    rerollSamples();
+  };
+
+  p.draw = () => {
+    p.background("#0E0E0E");
+    drawBoard(p);
+    drawSamples(p);
+  };
+
+  p.mouseDragged = () => {
+    handleClick(p);
+  };
+  p.mousePressed = () => {
+    handleClick(p);
+  };
+
+  function handleClick(p) {
+    const cx = p.width / 2, cy = p.height / 2;
+    const dx = p.mouseX - cx, dy = -(p.mouseY - cy);  // flip y to board-coords
+    const xb = dx / boardRadius, yb = dy / boardRadius;
+    if (Math.hypot(xb, yb) > 1.15) return;  // outside the board
+    aim.x = xb; aim.y = yb;
+    rerollSamples();
+  }
+});
+
+/* ----------------------------------------------------------------------------
+ * UI wiring
+ * -------------------------------------------------------------------------- */
+const sigmaSlider = document.getElementById("sigma");
+const sigmaNum = document.getElementById("sigma-num");
+function setSigma(v) {
+  sigma = Number(v);
+  sigmaSlider.value = sigma;
+  sigmaNum.value = sigma;
+  rerollSamples();
+}
+sigmaSlider.addEventListener("input", e => setSigma(e.target.value));
+sigmaNum.addEventListener("input", e => setSigma(e.target.value));
+
+const nSlider = document.getElementById("nsamples");
+nSlider.addEventListener("input", e => {
+  nSamples = Number(e.target.value);
+  rerollSamples();
+});
+
+document.getElementById("aim-t20").addEventListener("click", () => {
+  aim = { x: 0.00, y: 0.608 }; rerollSamples();
+});
+document.getElementById("aim-bull").addEventListener("click", () => {
+  aim = { x: 0.00, y: 0.00 }; rerollSamples();
+});
+document.getElementById("aim-t19").addEventListener("click", () => {
+  // T19 sector centre at ang = π/2 - 11 * 18° (index 11 in CW order)
+  const ang = Math.PI / 2 - 11 * SECTOR_ANGLE;
+  const r = (R.tripleIn + R.tripleOut) / 2;
+  aim = { x: r * Math.cos(ang), y: r * Math.sin(ang) };
+  rerollSamples();
+});
+</script>
+</body>
+</html>

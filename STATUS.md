@@ -37,7 +37,7 @@ Status legend: 🟢 sample rendered locally · 🟡 installed, render in progres
 | **Remotion 4.0** | [tools/remotion](./tools/remotion/) | 🟠 researched | React-based motion graphics | Source-available; strong for heatmaps via D3 color scales. Weak on geometric construction animation. |
 | **D3.js 7.9** | [tools/d3](./tools/d3/) | 🟠 researched | Bespoke web-interactive figures | Pair with Svelte 5 for Ciechanowski-quality companion articles. |
 | **Three.js r184** | [tools/three-js](./tools/three-js/) | 🟠 researched | 3D web visualizations | |
-| **p5.js 2.2** | [tools/p5js](./tools/p5js/) | 🟠 researched | Live-coding demos, sketches | |
+| **p5.js 2.2** | [tools/p5js](./tools/p5js/) | 🟢 [interactive demo](./tools/p5js/samples/01_darts_interactive.html) · [screenshot](./tools/p5js/renders/01_darts_interactive_t19.png) | Live-coding demos, sketches | |
 | **Observable Plot / Framework** | [tools/observable](./tools/observable/) | 🟠 researched | Rapid notebook-style prototyping | |
 | **Plotly 6.7** | [tools/plotly](./tools/plotly/) | 🟠 researched | Interactive 3D plots, web export | |
 | **Vedo / PyVista** | [tools/vedo-pyvista](./tools/vedo-pyvista/) | 🟠 researched | Python 3D scientific | |
@@ -97,6 +97,7 @@ Deep dive on visual ideas + prior art: **[docs/research-darts-viz.md](./docs/res
 | ![Dartboard](./tools/manim/renders/02_dartboard_still.png) | ![σ-sweep mid (σ≈0.09, still T20)](./tools/manim/renders/04_sigma_sweep_still_mid.png) |
 | ![Heatmap σ=0.20](./tools/manim/renders/03_heatmap_still.png) | ![σ-sweep end (σ=0.35, near bull, trail visible)](./tools/manim/renders/04_sigma_sweep_still_end.png) |
 | ![250 samples at T20, σ=0.10](./tools/manim/renders/05_samples_scatter_still_late.png) | ![Typst static trajectory figure](./tools/typst-cetz/renders/01_trajectory.png) |
+| ![p5.js interactive — aim at T19, σ=0.18, live E[score]=14.6](./tools/p5js/renders/01_darts_interactive_t19.png) | |
 
 ---
 
@@ -149,3 +150,4 @@ These are non-blocking — I keep exploring. Answer when you can. Each is also l
 - **2026-05-22 10:22** — Polished σ-sweep at 720p30 (slower sweep, bigger trail markers). `[04_sigma_sweep_720p30.mp4](./tools/manim/renders/04_sigma_sweep_720p30.mp4)`
 - **2026-05-22 10:25** — Installed Typst 0.14.2 (`brew install typst`, no sudo needed). Built static publication-style trajectory figure with CeTZ — same data as Manim sample, rendered to PNG/PDF. `[01_trajectory.png](./tools/typst-cetz/renders/01_trajectory.png)`. Three tools now have working samples (Manim, matplotlib, Typst). Initial scaffold committed to git (commit `d673644`).
 - **2026-05-22 10:30** — Added Monte Carlo samples-scatter Manim scene: 250 darts thrown at T20 aim with σ=0.10, color-coded by score, accumulating to E[score] ≈ 19 — the explanatory beat that drives home "T20 is not where you should aim with finite precision". `[05_samples_scatter_720p30.mp4](./tools/manim/renders/05_samples_scatter_720p30.mp4)` · `[still](./tools/manim/renders/05_samples_scatter_still_late.png)`
+- **2026-05-22 10:30** — Built p5.js interactive demo: single-HTML page with draggable aim, σ slider, n-samples slider, "Aim T20/Bull/T19" quick buttons. Captured 2 representative screenshots via headless Playwright (chromium downloaded for the capture). 4 tool categories now have working samples (Manim, matplotlib, Typst, p5.js).

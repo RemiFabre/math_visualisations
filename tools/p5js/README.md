@@ -173,3 +173,24 @@ CCapture is unmaintained (last commit 2020) but still works for canvas animation
 - [p5js.org/examples](https://p5js.org/examples/) — official examples
 - Processing Foundation education projects
 - p5.strands announcement — [medium.com/@ProcessingOrg](https://medium.com/@ProcessingOrg/p5-js-2-1-and-2-2-expanding-graphics-avenues-with-p5-strands-improvements-and-webgpu-9771d40c8b1d)
+
+---
+
+## Samples in this folder
+
+- **[samples/01_darts_interactive.html](./samples/01_darts_interactive.html)** —
+  single-page Monte Carlo darts demo. Drag on the board to change your aim,
+  move the σ slider, watch the swarm + live E[score] update. The aim quick-buttons
+  (T20, bull, T19) make it easy to compare strategies.
+
+  Captured screenshots (full page, taken via headless Playwright):
+
+  | Default — aim at T20, σ=0.10 | Aim at T19, σ=0.18 |
+  |---|---|
+  | ![Default](./renders/01_darts_interactive_default.png) | ![T19](./renders/01_darts_interactive_t19.png) |
+
+  Open locally:
+  ```bash
+  open tools/p5js/samples/01_darts_interactive.html
+  ```
+  No build step, no dependencies — p5.js is loaded from a CDN.
