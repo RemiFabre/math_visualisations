@@ -18,10 +18,15 @@
 
 ## Quick wins so far
 
-- **3 working Manim renders** of the regulation dartboard + heatmap — [see them](./tools/manim/renders/)
-- **6 research docs** covering the full landscape of animation tools used by 3b1b, Bartosz Ciechanowski, Quanta, Reducible, StatQuest, Veritasium, etc. — [docs/](./docs/)
-- **Tibshirani 2011 paper confirmed** as the foundational source for the darts math — see [docs/research-darts-viz.md](./docs/research-darts-viz.md)
+- **4 tools with working samples, same darts data across all of them:**
+  - **Manim** — 5 scenes (hello, dartboard, heatmap, σ-sweep, samples scatter); see [tools/manim/renders/](./tools/manim/renders/)
+  - **matplotlib** — animated heatmap sweep; see [tools/matplotlib/renders/](./tools/matplotlib/renders/)
+  - **Typst + CeTZ** — static publication-style trajectory figure; see [tools/typst-cetz/renders/](./tools/typst-cetz/renders/)
+  - **p5.js** — interactive single-page demo with draggable aim + σ slider; see [tools/p5js/samples/](./tools/p5js/samples/)
+- **6 research docs** mapping the field; 13 tool READMEs seeded — [docs/](./docs/) · [tools/](./tools/)
+- **Tibshirani 2011 paper confirmed** as the math foundation — see [docs/research-darts-viz.md](./docs/research-darts-viz.md)
 - **Optimal-aim trajectory pre-computed** for 60 σ values (T20 → discontinuous jump to T19 at σ≈0.10 → drift toward bull) — see [tools/manim/samples/_cache/trajectory.npz](./tools/manim/samples/_cache/)
+- **3 git commits** with clean history. Not pushed yet — see "Local working state" below.
 
 ---
 
@@ -133,6 +138,29 @@ These are non-blocking — I keep exploring. Answer when you can. Each is also l
     Which? I've been using plain `Text` to keep moving; equation typography in renders is currently Unicode rather than real LaTeX.
 
 ---
+
+## What I'd build next (prioritised)
+
+When you're ready, here's how I'd extend this in roughly decreasing ROI. Pick any subset; I can run autonomously again.
+
+1. **Naive-vs-optimal split-screen Manim scene** — same dartboard, same σ, two aim policies side-by-side, race the expected score over 1000 samples. The clearest "money shot" for a video.
+2. **Dynamic-σ heatmap Manim scene** — like `04_sigma_sweep` but with the heatmap actually updating as σ changes (currently the heatmap is implicit; the sweep only shows the argmax + trail). Heavier to render but visually striking.
+3. **Anisotropic σ branch** — replace `σ²I` with a full 2×2 Σ to show how directional bias changes the optimal aim. Story turn for the second half of the video.
+4. **D3.js or Svelte+D3 web sample** — research says Svelte 5 + D3 is the closest open-source path to Bartosz Ciechanowski quality. Build the same heatmap + slider as a Svelte component → companion-article quality.
+5. **Plotly 3D surface** — `E[score](aim_x, aim_y)` as a 3D height map. Different tool, different angle, valid for a "what if we visualised it in 3D" beat.
+6. **Vedo or PyVista 3D dartboard** — the dartboard as a physical 3D object with a camera move. Bigger lift; only worth it if you want photoreal 3D in the explainer.
+7. **Audio scratch track + voiceover** — once you've answered the production-spec questions, draft a script for the video and start aligning beats to scene timings.
+
+Each of these is a separate atomic chunk; the existing scaffold (`STATUS.md`, the npz cache, the `score_at`/`expected_score_field` Python module) means none of them start from scratch.
+
+## Local working state (for when you take over)
+
+- **Git status:** clean. 3 commits on `main` (`f9295c1` initial, `d673644` scaffold + Manim/matplotlib, then σ-polish/Typst, then scatter, then p5.js).
+- **Not pushed yet** — `git push origin main` from `/Users/remi/math_visualisations` when you want it on GitHub. I did not push without explicit go-ahead.
+- **Python venvs** at `tools/manim/.venv` (3.12, Manim CE 0.20.1 + scipy + matplotlib) and `tools/matplotlib/.venv` (3.12, matplotlib + scipy + imageio-ffmpeg). Both excluded from git.
+- **No LaTeX** installed. Open Q #11 above. Manim renders use `Text`, not `MathTex`. Easy to add later.
+- **Typst** installed system-wide via `brew install typst` (0.14.2).
+- **Playwright chromium** downloaded to `~/Library/Caches/ms-playwright/` — used to capture the p5.js screenshots; you can reuse it for recording any web demo to MP4 later.
 
 ## Research log
 
