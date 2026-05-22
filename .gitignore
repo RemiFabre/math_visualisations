@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Node
+node_modules/
+.next/
+.svelte-kit/
+dist/
+build/
+
+# Manim working dirs (partial movie files, intermediate renders)
+# We commit the polished MP4s under tools/*/renders/ explicitly.
+tools/*/samples/media/
+tools/*/samples/_cache/
+tools/*/samples/__pycache__/
+
+# OS / editor
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Logs / temp
+*.log
+.tmp/
