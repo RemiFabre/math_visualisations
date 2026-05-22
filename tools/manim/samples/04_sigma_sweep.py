@@ -183,18 +183,18 @@ class SigmaSweep(Scene):
                 k = _last_k[0]
                 xy = AIM_XY[k]
                 col = _trail_color_hex(k / (len(SIGMAS) - 1))
-                trail.add(Dot(point=board_xy(xy), radius=0.045,
-                              color=col, fill_opacity=0.85))
+                trail.add(Dot(point=board_xy(xy), radius=0.075,
+                              color=col, fill_opacity=0.90))
 
         trail.add_updater(update_trail)
 
         # ------------------- Add and animate ---------------------------------
         self.add(trail, slider_handle, pin, readout)
-        self.wait(0.2)
+        self.wait(0.4)
 
         self.play(
             t_tracker.animate.set_value(1.0),
-            run_time=8.0,
+            run_time=11.0,
             rate_func=rate_functions.linear,
         )
 

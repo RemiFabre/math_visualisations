@@ -41,7 +41,7 @@ Status legend: 🟢 sample rendered locally · 🟡 installed, render in progres
 | **Observable Plot / Framework** | [tools/observable](./tools/observable/) | 🟠 researched | Rapid notebook-style prototyping | |
 | **Plotly 6.7** | [tools/plotly](./tools/plotly/) | 🟠 researched | Interactive 3D plots, web export | |
 | **Vedo / PyVista** | [tools/vedo-pyvista](./tools/vedo-pyvista/) | 🟠 researched | Python 3D scientific | |
-| **Typst + CeTZ** | [tools/typst-cetz](./tools/typst-cetz/) | 🟠 researched | Static print-quality figures (no LaTeX needed) | `brew install typst`. Recommended over LaTeX for new projects. |
+| **Typst + CeTZ** | [tools/typst-cetz](./tools/typst-cetz/) | 🟢 [render](./tools/typst-cetz/renders/01_trajectory.png) | Static print-quality figures (no LaTeX needed) | `brew install typst`. Recommended over LaTeX for new projects. |
 | **TikZ + PGFPlots** | [tools/tikz-pgfplots](./tools/tikz-pgfplots/) | 🟠 researched | Paper-quality math figures | Tectonic (50MB) > BasicTeX (140MB) > MacTeX (5GB). |
 | **MoviePy 2.x** | [tools/moviepy](./tools/moviepy/) | 🟠 researched | Compositing, post-prod glue | Not animation; an editor. |
 | **ManimGL** | — | 🔴 | — | 3b1b's personal fork. Don't adopt for new work; manim-ce is strictly better-documented. |
@@ -145,3 +145,5 @@ These are non-blocking — I keep exploring. Answer when you can. Each is also l
 - **2026-05-22 10:02** — Research agents 3, 4 completed (web viz, reference channels). All 6 agents done.
 - **2026-05-22 10:17** — Matplotlib heatmap sweep rendered (80 frames). `[01_heatmap_sweep.mp4](./tools/matplotlib/renders/01_heatmap_sweep.mp4)`
 - **2026-05-22 10:20** — Manim σ-sweep rendered after fixing updater-arg name (`_dt` → `dt`). Shows trajectory dots descending from T20 to T19 to bull as σ grows. `[04_sigma_sweep_480p15.mp4](./tools/manim/renders/04_sigma_sweep_480p15.mp4)`
+- **2026-05-22 10:22** — Polished σ-sweep at 720p30 (slower sweep, bigger trail markers). `[04_sigma_sweep_720p30.mp4](./tools/manim/renders/04_sigma_sweep_720p30.mp4)`
+- **2026-05-22 10:25** — Installed Typst 0.14.2 (`brew install typst`, no sudo needed). Built static publication-style trajectory figure with CeTZ — same data as Manim sample, rendered to PNG/PDF. `[01_trajectory.png](./tools/typst-cetz/renders/01_trajectory.png)`. Three tools now have working samples (Manim, matplotlib, Typst). Initial scaffold committed to git (commit `d673644`).
